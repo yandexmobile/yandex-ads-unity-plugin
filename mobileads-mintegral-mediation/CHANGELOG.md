@@ -1,5 +1,12 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android Mintegral adapter version 17.1.81.3
+* Supported iOS Mintegral adapter version 8.1.9.0
+
 ## Version 8.7.0
 
 #### Updated

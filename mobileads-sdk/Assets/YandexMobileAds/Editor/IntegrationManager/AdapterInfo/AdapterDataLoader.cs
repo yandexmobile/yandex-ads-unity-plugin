@@ -110,8 +110,8 @@ namespace YandexAdsEditor
                     var androidPackage = doc.Descendants("androidPackage").FirstOrDefault();
                     string androidVersion = androidPackage?.Attribute("spec")?.Value.Split(':').LastOrDefault() ?? "—";
 
-                    var iosPod = doc.Descendants("swiftPackage").Concat(doc.Descendants("iosPod")).FirstOrDefault();
-                    string iosVersion = iosPod?.Attribute("version")?.Value ?? "—";
+                    var iosProduct = doc.Descendants("swiftPackage").FirstOrDefault();
+                    string iosVersion = iosProduct?.Attribute("version")?.Value ?? "—";
 
                     string adapterName = Path.GetFileNameWithoutExtension(xmlFile)
                         .Replace("YandexMobileadsDependencies", "")
@@ -143,9 +143,9 @@ namespace YandexAdsEditor
                 .FirstOrDefault(p => p.Attribute("spec")?.Value.StartsWith("com.yandex.android:mobileads-mediation") == true);
                 string androidVersion = androidPackage?.Attribute("spec")?.Value.Split(':').LastOrDefault() ?? "—";
 
-                var iosPod = doc.Descendants("swiftPackage").Concat(doc.Descendants("iosPod"))
+                var iosProduct = doc.Descendants("swiftPackage")
                 .FirstOrDefault(p => p.Attribute("name")?.Value.StartsWith("YandexMobileAdsMediation") == true);
-                string iosVersion = iosPod?.Attribute("version")?.Value ?? "—";
+                string iosVersion = iosProduct?.Attribute("version")?.Value ?? "—";
 
                 connectedAdapters[MediationAdapterName] = (androidVersion, iosVersion);
             }

@@ -7,20 +7,17 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.Callbacks;
-using UnityEngine;
 
 namespace YandexAdsEditor
 {
     [InitializeOnLoad]
     public sealed class YandexMobileAdsEdmPostprocessor : IPreprocessBuildWithReport
     {
-        private const string RestoreKey = "YandexMobileAds.RestoreEdmSpm";
-        private const string RestoreEmptyPodfileKey = "YandexMobileAds.RestoreEdmEmptyPodfile";
-        private static bool usesSwiftPackages;
+        private const string RestorePath = "Library/YandexMobileAdsEdmRestore.txt";
 
         static YandexMobileAdsEdmPostprocessor()
         {
-            // Failed builds do not invoke post-build callbacks. SessionState also survives domain reloads.
+            // Recover from interrupted exports, including an editor restart.
             EditorApplication.update += RestoreAfterBuild;
         }
 
@@ -30,11 +27,6 @@ namespace YandexAdsEditor
         {
             return AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetType("Google.IOSResolver"))
                 .FirstOrDefault(type => type != null);
-        }
-
-        private static PropertyInfo SpmSetting(Type resolver)
-        {
-            return resolver == null ? null : resolver.GetProperty("SwiftPackageManagerEnabled", BindingFlags.Public | BindingFlags.Static);
         }
 
         private static bool ResolverFlag(Type resolver, string name)
@@ -47,50 +39,73 @@ namespace YandexAdsEditor
         {
             if (report.summary.platform != BuildTarget.iOS)
                 return;
-            usesSwiftPackages = false;
+            RestoreDependencyManagerSettings();
             var resolver = ResolverType();
             if (resolver == null)
                 throw new BuildFailedException("Install External Dependency Manager for Unity (EDM4U) to resolve Yandex Mobile Ads iOS dependencies.");
             if (!ResolverFlag(resolver, "Enabled"))
                 throw new BuildFailedException("EDM4U iOS Resolver is unavailable. Install Unity iOS Build Support and a compatible EDM4U before exporting.");
-            if (!ResolverFlag(resolver, "CocoapodsIntegrationEnabled"))
-                throw new BuildFailedException("Enable CocoaPods Integration (Project or Workspace) in Assets > External Dependency Manager > iOS Resolver > Settings. EDM4U requires it to refresh both Pods and SPM dependencies.");
-            var setting = SpmSetting(resolver);
-            var supported = false;
+            if (!ResolverFlag(resolver, "SwiftPackageManagerEnabled"))
+                throw new BuildFailedException("Enable Swift Package Manager Integration in the EDM iOS Resolver settings. " +
+                    "Yandex Mobile Ads requires Unity 2021.3+ and a resolver with Swift package support.");
 #if UNITY_IOS && UNITY_2021_3_OR_NEWER
             var product = resolver.Assembly.GetType("Google.SwiftPackage");
-            var hasProjectApi = SupportsSpmProjectApi(typeof(UnityEditor.iOS.Xcode.PBXProject));
-            supported = hasProjectApi && setting != null && setting.CanRead && setting.CanWrite && product != null &&
-                product.GetProperty("TargetName") != null && product.GetProperty("TargetsMain") != null &&
-                product.GetProperty("TargetsFramework") != null && product.GetProperty("ReplacesPod") != null;
-#endif
-            var enabled = setting != null && setting.CanRead && (bool)setting.GetValue(null, null);
-            var files = ImportedDependencyFiles();
+            if (!SupportsSpmProjectApi(typeof(UnityEditor.iOS.Xcode.PBXProject)) || product == null ||
+                product.GetProperty("TargetName") == null || product.GetProperty("TargetsMain") == null ||
+                product.GetProperty("TargetsFramework") == null)
+                throw new BuildFailedException("Update Unity iOS Build Support and EDM to resolve Swift packages with target selection.");
             try
             {
-                usesSwiftPackages = YandexMobileAdsIosDependencyPolicy.UseSwiftPackages(files, supported, enabled);
+                YandexMobileAdsIosDependencyPolicy.Validate(ImportedDependencyFiles());
             }
             catch (Exception exception)
             {
-                throw new BuildFailedException("Yandex Mobile Ads iOS dependency selection failed: " + exception.Message);
+                throw new BuildFailedException("Yandex Mobile Ads iOS dependency validation failed: " + exception.Message);
             }
-            // EDM otherwise runs CocoaPods even when SPM replaced every pod.
-            var emptyPodfileSetting = resolver.GetProperty("AllowEmptyPodfileGeneration", BindingFlags.Public | BindingFlags.Static);
-            if (usesSwiftPackages && emptyPodfileSetting != null && emptyPodfileSetting.CanRead &&
-                emptyPodfileSetting.CanWrite && emptyPodfileSetting.PropertyType == typeof(bool) &&
-                (bool)emptyPodfileSetting.GetValue(null, null))
-            {
-                SessionState.SetBool(RestoreEmptyPodfileKey, true);
-                emptyPodfileSetting.SetValue(null, false, null);
-            }
-            if (!usesSwiftPackages && enabled)
-            {
-                if (!setting.CanWrite)
-                    throw new BuildFailedException("Disable Swift Package Manager Integration in EDM4U iOS Resolver settings for this CocoaPods export.");
-                SessionState.SetBool(RestoreKey, true);
-                setting.SetValue(null, false, null);
-                Debug.Log("Yandex Mobile Ads: using CocoaPods for this export because SPM is unavailable or an installed pod has no SPM replacement.");
-            }
+#else
+            throw new BuildFailedException("Yandex Mobile Ads iOS export requires Unity 2021.3 or later with iOS Build Support.");
+#endif
+        }
+
+        // EDM4U 1.2.190 and Unity EDM 2.1.1 gate their XML refresh (10) on this preference,
+        // even for Swift packages. Disable it immediately after refresh, before tool installation (20).
+        [PostProcessBuild(9)]
+        public static void PrepareEdmRefresh(BuildTarget target, string path)
+        {
+            if (target != BuildTarget.iOS)
+                return;
+            var resolver = ResolverType();
+            var method = IntegrationMethod(resolver);
+            var original = method.GetValue(null, null).ToString();
+            var empty = resolver.GetProperty("AllowEmptyPodfileGeneration", BindingFlags.Public | BindingFlags.Static);
+            var disableEmpty = empty != null && empty.CanWrite && (bool)empty.GetValue(null, null);
+
+            // Commit the project-local backup before changing either persistent EDM preference.
+            File.WriteAllLines(RestorePath + ".tmp", new[] { original, disableEmpty.ToString() });
+            File.Move(RestorePath + ".tmp", RestorePath);
+            EditorApplication.update -= RestoreAfterBuild;
+            EditorApplication.update += RestoreAfterBuild;
+            if (original == "None")
+                method.SetValue(null, Enum.Parse(method.PropertyType, "Project"), null);
+            if (disableEmpty)
+                empty.SetValue(null, false, null);
+        }
+
+        private static PropertyInfo IntegrationMethod(Type resolver)
+        {
+            var method = resolver.GetProperty("CocoapodsIntegrationMethodPref", BindingFlags.Public | BindingFlags.Static);
+            if (method == null || !method.CanRead || !method.CanWrite || !method.PropertyType.IsEnum)
+                throw new BuildFailedException("Update the EDM iOS Resolver to a version with Swift package support.");
+            return method;
+        }
+
+        [PostProcessBuild(11)]
+        public static void FinishEdmRefresh(BuildTarget target, string path)
+        {
+            if (target != BuildTarget.iOS)
+                return;
+            var method = IntegrationMethod(ResolverType());
+            method.SetValue(null, Enum.Parse(method.PropertyType, "None"), null);
         }
 
         private static System.Collections.Generic.IEnumerable<string> ImportedDependencyFiles()
@@ -124,7 +139,7 @@ namespace YandexAdsEditor
         public static void ValidateSpmTargets(BuildTarget target, string path)
         {
 #if UNITY_IOS && UNITY_2021_3_OR_NEWER
-            if (target != BuildTarget.iOS || !usesSwiftPackages)
+            if (target != BuildTarget.iOS)
                 return;
             var project = new UnityEditor.iOS.Xcode.PBXProject();
             project.ReadFromFile(UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path));
@@ -150,45 +165,32 @@ namespace YandexAdsEditor
 
         public static void RestoreDependencyManagerSettings()
         {
-            if (!SessionState.GetBool(RestoreKey, false) && !SessionState.GetBool(RestoreEmptyPodfileKey, false))
+            if (!File.Exists(RestorePath))
+            {
+                EditorApplication.update -= RestoreAfterBuild;
                 return;
+            }
+            var saved = File.ReadAllLines(RestorePath);
+            if (saved.Length != 2)
+                throw new BuildFailedException("Invalid EDM preference backup in " + RestorePath);
             var resolver = ResolverType();
-            RestoreEnabledPreference(SpmSetting(resolver), RestoreKey);
-            RestoreEnabledPreference(resolver == null ? null : resolver.GetProperty(
-                "AllowEmptyPodfileGeneration", BindingFlags.Public | BindingFlags.Static), RestoreEmptyPodfileKey);
-        }
-
-        private static void RestoreEnabledPreference(PropertyInfo setting, string key)
-        {
-            if (!SessionState.GetBool(key, false) || setting == null || !setting.CanWrite)
+            if (resolver == null)
                 return;
-            setting.SetValue(null, true, null);
-            SessionState.EraseBool(key);
+            var method = IntegrationMethod(resolver);
+            method.SetValue(null, Enum.Parse(method.PropertyType, saved[0]), null);
+            if (bool.Parse(saved[1]))
+                resolver.GetProperty("AllowEmptyPodfileGeneration").SetValue(null, true, null);
+            File.Delete(RestorePath);
+            EditorApplication.update -= RestoreAfterBuild;
         }
 
-        public static bool UsesYandexPods(string buildPath)
-        {
-            var podfile = Path.Combine(buildPath, "Podfile");
-            if (!File.Exists(podfile))
-                return false;
-            return Regex.IsMatch(File.ReadAllText(podfile),
-                @"^\s*pod\s+['""](?:(?:Yandex|YX)MobileAds(?:AdQuality|Mediation|AdMobAdapters)?|[^'""]*(?:Yandex|YX)MobileAdsAdapters)(?:/[^'""]*)?['""]", RegexOptions.Multiline);
-        }
-
-        // EDM generates the Podfile at 40 and installs Pods at 50. Dependencies added
-        // through AddPod or other late callbacks were not visible in the XML preflight.
+        // Detect pods added programmatically after the XML preflight, before EDM installs them at 50.
         [PostProcessBuild(45)]
         public static void ValidateGeneratedPodfile(BuildTarget target, string path)
         {
-            if (target != BuildTarget.iOS || !usesSwiftPackages)
-                return;
-            var podfile = Path.Combine(path, "Podfile");
-            if (File.Exists(podfile) && Regex.IsMatch(File.ReadAllText(podfile),
-                @"^[ \t]*pod(?:[ \t]+|\()", RegexOptions.Multiline))
-                throw new BuildFailedException("EDM4U generated CocoaPods dependencies after SPM was selected. " +
-                    "A plugin may register pods programmatically or during export. Disable Swift Package Manager Integration " +
-                    "in Assets > External Dependency Manager > iOS Resolver > Settings and export to a clean directory " +
-                    "to resolve all dependencies through CocoaPods.");
+            if (target == BuildTarget.iOS && File.Exists(Path.Combine(path, "Podfile")))
+                throw new BuildFailedException("Unexpected Podfile. Export to a clean directory and update any plugin " +
+                    "that registers pods during the build to use Swift packages.");
         }
 
 #if UNITY_IOS && UNITY_2021_3_OR_NEWER
@@ -206,7 +208,9 @@ namespace YandexAdsEditor
             File.Copy(sourcePath, Path.Combine(buildPath, scriptName), true);
             const string script = "/bin/sh \"${PROJECT_DIR}/yandex_mobileads_copy_spm_resources.sh\"";
             var main = project.GetUnityMainTargetGuid();
-            project.AddShellScriptBuildPhase(main, "[Yandex Mobile Ads] Copy Swift Package Resources", "/bin/sh", script);
+            const string phase = "[Yandex Mobile Ads] Copy Swift Package Resources";
+            if (string.IsNullOrEmpty(project.GetShellScriptBuildPhaseForTarget(main, phase, "/bin/sh", script)))
+                project.AddShellScriptBuildPhase(main, phase, "/bin/sh", script);
             // The bundle names are determined by the resolved packages at Xcode build time.
             project.SetBuildProperty(main, "ENABLE_USER_SCRIPT_SANDBOXING", "NO");
         }
@@ -221,16 +225,17 @@ namespace YandexAdsEditor
             try
             {
 #if UNITY_IOS && UNITY_2021_3_OR_NEWER
-                if (!usesSwiftPackages || UsesYandexPods(path))
-                    return;
                 var projectPath = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path);
                 var project = new UnityEditor.iOS.Xcode.PBXProject();
-                project.ReadFromFile(projectPath);
+                var contents = File.ReadAllText(projectPath);
+                if (!Regex.IsMatch(contents, @"\bproductName\s*=\s*""?(Yandex|YX)MobileAds(Mediation)?""?\s*;"))
+                    throw new BuildFailedException("EDM did not add the Yandex Mobile Ads Swift product. Check the iOS Resolver settings and re-export.");
+                project.ReadFromString(contents);
                 RequireEdmTargets(project);
                 CopySwiftPackageResources(project, path);
                 var framework = project.GetUnityFrameworkTargetGuid();
                 var main = project.GetUnityMainTargetGuid();
-                project.UpdateBuildProperty(framework, "OTHER_LDFLAGS", new[] { "-ObjC" }, new string[0]);
+                project.UpdateBuildProperty(framework, "OTHER_LDFLAGS", new[] { "$(inherited)", "-ObjC" }, new string[0]);
                 project.SetBuildProperty(framework, "ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES", "NO");
                 project.SetBuildProperty(main, "ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES", "YES");
                 project.WriteToFile(projectPath);

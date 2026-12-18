@@ -1,0 +1,6 @@
+{
+    "name": "YandexMobileAds.AdMob.Editor",
+    "includePlatforms": [
+        "Editor"
+    ]
+}

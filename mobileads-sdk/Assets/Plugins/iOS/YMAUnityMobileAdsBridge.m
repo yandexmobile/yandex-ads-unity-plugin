@@ -31,6 +31,16 @@ void YMAUnityShowDebugPanel(void)
     [YMAYandexAds showDebugPanel];
 }
 
+bool YMAUnityGetAdIsMuted(void)
+{
+    return [YMAYandexAds.adVolumeController isMuted];
+}
+
+float YMAUnityGetAdVolume(void)
+{
+    return [YMAYandexAds.adVolumeController volume];
+}
+
 void YMAUnitySetAdMuted(bool muted)
 {
     [YMAYandexAds.adVolumeController setMuted:muted];

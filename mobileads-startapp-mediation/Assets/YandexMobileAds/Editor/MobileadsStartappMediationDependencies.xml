@@ -1,25 +1,17 @@
 <dependencies>
    <androidPackages>
-      <androidPackage spec="com.yandex.ads.mediation:mobileads-startapp:5.3.1.4">
+      <androidPackage spec="com.yandex.ads.mediation:mobileads-startapp:5.3.1.5">
          <repositories>
             <repository>https://ads.maven.yandex.net/</repository>
             <repository>https://maven.google.com/</repository>
          </repositories>
       </androidPackage>
    </androidPackages>
-   <iosPods>
-      <iosPod name="StartAppYandexMobileAdsAdapters" version="4.15.0.1">
-         <sources>
-            <source>https://github.com/CocoaPods/Specs</source>
-         </sources>
-      </iosPod>
-      <iosPod name="StartAppSDK"/>
-   </iosPods>
-   <remoteSwiftPackage version="8.7.1" url="https://github.com/yandexmobile/yandex-ads-sdk-ios"/>
-   <remoteSwiftPackage version="8.7.1" url="https://github.com/yandexmobile/yandex-ads-sdk-mediation-ios">
-      <swiftPackage replacesPod="StartAppYandexMobileAdsAdapters" name="StartAppYandexMobileAdsAdapters" version="4.15.0.1"/>
+   <remoteSwiftPackage version="8.8.1" url="https://github.com/yandexmobile/yandex-ads-sdk-ios"/>
+   <remoteSwiftPackage version="8.8.1" url="https://github.com/yandexmobile/yandex-ads-sdk-mediation-ios">
+      <swiftPackage name="StartAppYandexMobileAdsAdapters" version="4.15.0.3"/>
    </remoteSwiftPackage>
-   <remoteSwiftPackage url="https://github.com/StartApp-SDK/StartAppSDK-SwiftPackage" version="4.15.0">
-      <swiftPackage name="StartApp" target="All" replacesPod="StartAppSDK"/>
+   <remoteSwiftPackage version="4.15.0" url="https://github.com/StartApp-SDK/StartAppSDK-SwiftPackage">
+      <swiftPackage name="StartApp" target="All"/>
    </remoteSwiftPackage>
 </dependencies>

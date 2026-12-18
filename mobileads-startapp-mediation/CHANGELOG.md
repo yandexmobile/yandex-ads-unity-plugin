@@ -1,5 +1,12 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android StartApp adapter version 5.3.1.5
+* Supported iOS StartAppYandexMobileAdsAdapters version 4.15.0.2
+
 ## Version 8.7.0
 
 #### Updated

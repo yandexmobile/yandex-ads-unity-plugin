@@ -1,6 +1,6 @@
 <dependencies>
    <androidPackages>
-      <androidPackage spec="com.yandex.ads.mediation:mobileads-inmobi:11.4.1.2">
+      <androidPackage spec="com.yandex.ads.mediation:mobileads-inmobi:11.4.1.3">
          <repositories>
             <repository>https://ads.maven.yandex.net/</repository>
             <repository>https://maven.google.com/</repository>
@@ -8,19 +8,11 @@
          </repositories>
       </androidPackage>
    </androidPackages>
-   <iosPods>
-      <iosPod name="InMobiYandexMobileAdsAdapters" version="11.5.0.1">
-         <sources>
-            <source>https://github.com/CocoaPods/Specs</source>
-         </sources>
-      </iosPod>
-      <iosPod name="InMobiSDK"/>
-   </iosPods>
-   <remoteSwiftPackage version="8.7.1" url="https://github.com/yandexmobile/yandex-ads-sdk-ios"/>
-   <remoteSwiftPackage version="8.7.1" url="https://github.com/yandexmobile/yandex-ads-sdk-mediation-ios">
-      <swiftPackage replacesPod="InMobiYandexMobileAdsAdapters" name="InMobiYandexMobileAdsAdapters" version="11.5.0.1"/>
+   <remoteSwiftPackage version="8.8.1" url="https://github.com/yandexmobile/yandex-ads-sdk-ios"/>
+   <remoteSwiftPackage version="8.8.1" url="https://github.com/yandexmobile/yandex-ads-sdk-mediation-ios">
+      <swiftPackage name="InMobiYandexMobileAdsAdapters" version="11.5.0.3"/>
    </remoteSwiftPackage>
-   <remoteSwiftPackage url="https://github.com/InMobi/InMobiSDK-Swift-Package" version="11.5.0">
-      <swiftPackage name="InMobiSDK" target="All" replacesPod="InMobiSDK"/>
+   <remoteSwiftPackage version="11.5.0" url="https://github.com/InMobi/InMobiSDK-Swift-Package">
+      <swiftPackage name="InMobiSDK" target="All"/>
    </remoteSwiftPackage>
 </dependencies>

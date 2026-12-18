@@ -1,5 +1,13 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android com.yandex.android:mobileads-mediation version 8.8.0.0
+* Supported Android io.appmetrica.analytics:analytics version 8.0.0
+* Supported iOS YandexMobileAdsMediation version 8.8.0
+
 ## Version 8.7.0
 
 #### Updated

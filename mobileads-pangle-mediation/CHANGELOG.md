@@ -1,5 +1,11 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android Pangle adapter version 8.3.0.4.1
+
 ## Version 8.7.0
 
 #### Updated

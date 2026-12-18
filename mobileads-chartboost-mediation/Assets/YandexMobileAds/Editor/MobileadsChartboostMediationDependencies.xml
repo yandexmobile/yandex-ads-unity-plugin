@@ -1,6 +1,6 @@
 <dependencies>
    <androidPackages>
-      <androidPackage spec="com.yandex.ads.mediation:mobileads-chartboost:9.14.1.0">
+      <androidPackage spec="com.yandex.ads.mediation:mobileads-chartboost:9.14.1.1">
          <repositories>
             <repository>https://ads.maven.yandex.net/</repository>
             <repository>https://maven.google.com/</repository>
@@ -8,15 +8,8 @@
          </repositories>
       </androidPackage>
    </androidPackages>
-   <iosPods>
-      <iosPod name="ChartboostYandexMobileAdsAdapters" version="9.14.2.1">
-         <sources>
-            <source>https://github.com/CocoaPods/Specs</source>
-         </sources>
-      </iosPod>
-   </iosPods>
-   <remoteSwiftPackage version="8.7.1" url="https://github.com/yandexmobile/yandex-ads-sdk-ios"/>
-   <remoteSwiftPackage version="8.7.1" url="https://github.com/yandexmobile/yandex-ads-sdk-mediation-ios">
-      <swiftPackage replacesPod="ChartboostYandexMobileAdsAdapters" name="ChartboostYandexMobileAdsAdapters" version="9.14.2.1"/>
+   <remoteSwiftPackage version="8.8.1" url="https://github.com/yandexmobile/yandex-ads-sdk-ios"/>
+   <remoteSwiftPackage version="8.8.1" url="https://github.com/yandexmobile/yandex-ads-sdk-mediation-ios">
+      <swiftPackage name="ChartboostYandexMobileAdsAdapters" version="9.14.2.3"/>
    </remoteSwiftPackage>
 </dependencies>

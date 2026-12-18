@@ -7,6 +7,7 @@
  * You may obtain a copy of the License at https://legal.yandex.com/partner_ch/
  */
 
+#import <UIKit/UIKit.h>
 #import <YandexMobileAds/YandexMobileAds-Swift.h>
 #import "YMAUnityRewardedAd.h"
 #import "YMAUnityStringConverter.h"

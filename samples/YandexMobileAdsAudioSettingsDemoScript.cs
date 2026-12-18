@@ -18,13 +18,35 @@ public class YandexMobileAdsAudioSettingsDemoScript : MonoBehaviour
     public Toggle muteToggle;
     public Slider volumeSlider;
 
-    private void Start()
+    private int _refreshId;
+
+    private async void OnEnable()
     {
-        // These are proposed settings; opening the panel does not write to the SDK.
-        muteToggle.SetIsOnWithoutNotify(false);
-        volumeSlider.SetValueWithoutNotify(1f);
-        muteToggle.onValueChanged.AddListener(OnMutedChanged);
-        volumeSlider.onValueChanged.AddListener(OnVolumeChanged);
+        var refreshId = ++_refreshId;
+        muteToggle.interactable = false;
+        volumeSlider.interactable = false;
+
+        try
+        {
+            var audio = YandexAds.AdVolumeController;
+            var muted = await audio.GetIsMutedAsync();
+            var volume = await audio.GetVolumeAsync();
+            if (refreshId != _refreshId)
+            {
+                return;
+            }
+
+            muteToggle.SetIsOnWithoutNotify(muted);
+            volumeSlider.SetValueWithoutNotify(volume);
+            muteToggle.onValueChanged.AddListener(OnMutedChanged);
+            volumeSlider.onValueChanged.AddListener(OnVolumeChanged);
+            muteToggle.interactable = true;
+            volumeSlider.interactable = true;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception);
+        }
     }
 
     private async void OnMutedChanged(bool muted)
@@ -51,8 +73,9 @@ public class YandexMobileAdsAudioSettingsDemoScript : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
+        ++_refreshId;
         muteToggle.onValueChanged.RemoveListener(OnMutedChanged);
         volumeSlider.onValueChanged.RemoveListener(OnVolumeChanged);
     }

@@ -1,25 +1,17 @@
 <dependencies>
    <androidPackages>
-      <androidPackage spec="com.yandex.ads.mediation:mobileads-vungle:7.7.9.0">
+      <androidPackage spec="com.yandex.ads.mediation:mobileads-vungle:7.7.9.1">
          <repositories>
             <repository>https://ads.maven.yandex.net/</repository>
             <repository>https://maven.google.com/</repository>
          </repositories>
       </androidPackage>
    </androidPackages>
-   <iosPods>
-      <iosPod name="VungleYandexMobileAdsAdapters" version="7.7.8.1">
-         <sources>
-            <source>https://github.com/CocoaPods/Specs</source>
-         </sources>
-      </iosPod>
-      <iosPod name="VungleAds"/>
-   </iosPods>
-   <remoteSwiftPackage version="8.7.1" url="https://github.com/yandexmobile/yandex-ads-sdk-ios"/>
-   <remoteSwiftPackage version="8.7.1" url="https://github.com/yandexmobile/yandex-ads-sdk-mediation-ios">
-      <swiftPackage replacesPod="VungleYandexMobileAdsAdapters" name="VungleYandexMobileAdsAdapters" version="7.7.8.1"/>
+   <remoteSwiftPackage version="8.8.1" url="https://github.com/yandexmobile/yandex-ads-sdk-ios"/>
+   <remoteSwiftPackage version="8.8.1" url="https://github.com/yandexmobile/yandex-ads-sdk-mediation-ios">
+      <swiftPackage name="VungleYandexMobileAdsAdapters" version="7.8.0.1"/>
    </remoteSwiftPackage>
-   <remoteSwiftPackage url="https://github.com/Vungle/VungleAdsSDK-SwiftPackageManager" version="7.7.8">
-      <swiftPackage name="VungleAdsSDK" target="All" replacesPod="VungleAds"/>
+   <remoteSwiftPackage version="7.8.0" url="https://github.com/Vungle/VungleAdsSDK-SwiftPackageManager">
+      <swiftPackage name="VungleAdsSDK" target="All"/>
    </remoteSwiftPackage>
 </dependencies>

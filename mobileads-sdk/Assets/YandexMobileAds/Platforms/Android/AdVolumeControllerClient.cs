@@ -23,6 +23,16 @@ namespace YandexMobileAds.Platforms.Android
         private readonly HashSet<AdVolumeControllerListener> _pendingListeners =
             new HashSet<AdVolumeControllerListener>();
 
+        public async Task<bool> GetIsMutedAsync()
+        {
+            return (bool)await CallAsync(listener => _controller.Call("getIsMuted", listener));
+        }
+
+        public async Task<float> GetVolumeAsync()
+        {
+            return (float)await CallAsync(listener => _controller.Call("getVolume", listener));
+        }
+
         public Task SetMutedAsync(bool muted)
         {
             return CallAsync(listener => _controller.Call("setMuted", muted, listener));
@@ -33,7 +43,7 @@ namespace YandexMobileAds.Platforms.Android
             return CallAsync(listener => _controller.Call("setVolume", volume, listener));
         }
 
-        private async Task CallAsync(Action<AdVolumeControllerListener> invoke)
+        private async Task<object> CallAsync(Action<AdVolumeControllerListener> invoke)
         {
             var listener = new AdVolumeControllerListener();
             // Unity's Java proxy holds a weak managed reference; retain it until the callback completes.
@@ -44,7 +54,7 @@ namespace YandexMobileAds.Platforms.Android
             try
             {
                 invoke(listener);
-                await listener.Task;
+                return await listener.Task;
             }
             finally
             {
@@ -57,17 +67,29 @@ namespace YandexMobileAds.Platforms.Android
 
         private sealed class AdVolumeControllerListener : AndroidJavaProxy
         {
-            private readonly TaskCompletionSource<bool> _completion =
-                new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            private readonly TaskCompletionSource<object> _completion =
+                new TaskCompletionSource<object>(TaskCreationOptions.RunContinuationsAsynchronously);
 
             public AdVolumeControllerListener() : base(Utils.AdVolumeControllerListenerClassName) { }
 
-            public Task Task { get { return _completion.Task; } }
+            public Task<object> Task { get { return _completion.Task; } }
 
             [UnityEngine.Scripting.Preserve]
             public void onResult()
             {
-                _completion.TrySetResult(true);
+                _completion.TrySetResult(null);
+            }
+
+            [UnityEngine.Scripting.Preserve]
+            public void onMutedResult(bool muted)
+            {
+                _completion.TrySetResult(muted);
+            }
+
+            [UnityEngine.Scripting.Preserve]
+            public void onVolumeResult(float volume)
+            {
+                _completion.TrySetResult(volume);
             }
 
             [UnityEngine.Scripting.Preserve]

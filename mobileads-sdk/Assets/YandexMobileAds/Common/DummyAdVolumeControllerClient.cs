@@ -13,6 +13,16 @@ namespace YandexMobileAds.Common
 {
     internal sealed class DummyAdVolumeControllerClient : IAdVolumeControllerClient
     {
+        public Task<bool> GetIsMutedAsync()
+        {
+            return Task.FromResult(false);
+        }
+
+        public Task<float> GetVolumeAsync()
+        {
+            return Task.FromResult(1f);
+        }
+
         public Task SetMutedAsync(bool muted)
         {
             return Task.CompletedTask;

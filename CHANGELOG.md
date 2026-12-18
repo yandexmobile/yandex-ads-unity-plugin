@@ -1,5 +1,18 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Added
+
+* Added methods to mute and unmute ads and set volume; on iOS they affect native video only, excluding In-Stream, HTML/MRAID and mediated ads
+
+#### Updated
+
+* Supported Android Yandex Mobile Ads SDK version 8.8.0
+* Supported Android androidx.lifecycle:lifecycle-process version 2.4.1
+* Supported Android io.appmetrica.analytics:analytics version 8.0.0
+* Supported iOS Yandex Mobile Ads SDK version 8.8.0
+
 ## Version 8.7.0
 
 #### Updated
