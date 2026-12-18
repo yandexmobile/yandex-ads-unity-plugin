@@ -1,5 +1,12 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android UnityAds adapter version 4.20.0.3
+* Supported iOS UnityAds adapter version 4.22.0.0
+
 ## Version 8.7.0
 
 #### Updated

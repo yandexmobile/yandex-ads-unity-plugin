@@ -1,5 +1,12 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android Chartboost adapter version 9.14.1.1
+* Supported iOS Chartboost adapter version 9.14.2.2
+
 ## Version 8.7.0
 
 #### Updated

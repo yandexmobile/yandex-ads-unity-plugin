@@ -1,5 +1,12 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android AppLovin adapter version 13.6.4.1
+* Supported iOS AppLovin adapter version 13.7.0.0
+
 ## Version 8.7.0
 
 #### Updated

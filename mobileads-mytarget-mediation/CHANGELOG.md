@@ -1,5 +1,12 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android MyTarget adapter version 5.51.2.4
+* Supported iOS MyTarget adapter version 5.46.0.2
+
 ## Version 8.7.0
 
 #### Updated

@@ -5,10 +5,10 @@ using System.Xml.Linq;
 
 namespace YandexAdsEditor
 {
-    // Select one dependency manager for the entire export. EDM owns resolution and injection.
+    // Other plugins (including Google Mobile Ads) can declare both pods and their SPM replacements.
     internal static class YandexMobileAdsIosDependencyPolicy
     {
-        internal static bool UseSwiftPackages(IEnumerable<string> files, bool supported, bool enabled)
+        internal static void Validate(IEnumerable<string> files)
         {
             var documents = files.Select(file => new { File = file, Xml = XDocument.Load(file) }).ToArray();
             var pods = new HashSet<string>(documents.SelectMany(document => document.Xml.Descendants("iosPod"))
@@ -16,26 +16,17 @@ namespace YandexAdsEditor
             var products = documents.SelectMany(document => document.Xml.Descendants("remoteSwiftPackage")
                 .Elements("swiftPackage").Select(product => new { document.File, Product = product })).ToArray();
             var replacements = new HashSet<string>(products.SelectMany(product => ReplacedPods(product.Product)), StringComparer.Ordinal);
-            var useSpm = supported && enabled && pods.All(replacements.Contains);
-            if (useSpm)
-            {
-                var duplicate = products.GroupBy(product => (string)product.Product.Attribute("name"))
-                    .FirstOrDefault(group => group.Count() > 1);
-                if (duplicate != null)
-                    throw new InvalidOperationException("Duplicate Swift product '" + duplicate.Key + "' in " +
-                        string.Join(", ", duplicate.Select(product => product.File).ToArray()) +
-                        ". Remove the duplicate installation (including Assets and UPM copies); EDM drops target information for duplicates.");
-            }
-            else
-            {
-                var missing = products.FirstOrDefault(product => !ReplacedPods(product.Product).Any() ||
-                    !ReplacedPods(product.Product).All(pods.Contains));
-                if (missing != null)
-                    throw new InvalidOperationException("This iOS export requires CocoaPods, but Swift product '" +
-                        (string)missing.Product.Attribute("name") + "' has no complete iosPod fallback in " + missing.File +
-                        ". Install its CocoaPods dependency declarations, or use Unity 2021.3+, a compatible EDM4U with SPM enabled, and SPM replacements for every installed pod.");
-            }
-            return useSpm;
+            var missing = pods.FirstOrDefault(name => !replacements.Contains(name));
+            if (missing != null)
+                throw new InvalidOperationException("Dependency '" + missing + "' has no Swift package replacement. " +
+                    "Update or remove the plugin declaring this pod before exporting iOS.");
+
+            var duplicate = products.GroupBy(product => (string)product.Product.Attribute("name"))
+                .FirstOrDefault(group => group.Count() > 1);
+            if (duplicate != null)
+                throw new InvalidOperationException("Duplicate Swift product '" + duplicate.Key + "' in " +
+                    string.Join(", ", duplicate.Select(product => product.File).ToArray()) +
+                    ". Remove the duplicate installation (including Assets and UPM copies); EDM drops target information for duplicates.");
         }
 
         private static IEnumerable<string> ReplacedPods(XElement product)

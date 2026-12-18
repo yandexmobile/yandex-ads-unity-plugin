@@ -1,5 +1,13 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android Yandex Mobile Ads SDK version 8.8.0
+* Supported Android AdMob adapter version 1.6.0.1
+* Supported iOS AdMob adapter version 13.12.0.0
+
 ## Version 8.7.0
 
 #### Updated

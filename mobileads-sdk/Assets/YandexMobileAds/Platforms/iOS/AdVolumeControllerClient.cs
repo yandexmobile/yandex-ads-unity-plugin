@@ -16,6 +16,16 @@ namespace YandexMobileAds.Platforms.iOS
 
     internal sealed class AdVolumeControllerClient : IAdVolumeControllerClient
     {
+        public Task<bool> GetIsMutedAsync()
+        {
+            return Task.FromResult(AdVolumeControllerBridge.YMAUnityGetAdIsMuted());
+        }
+
+        public Task<float> GetVolumeAsync()
+        {
+            return Task.FromResult(AdVolumeControllerBridge.YMAUnityGetAdVolume());
+        }
+
         public Task SetMutedAsync(bool muted)
         {
             AdVolumeControllerBridge.YMAUnitySetAdMuted(muted);

@@ -16,6 +16,13 @@ namespace YandexMobileAds.Platforms.iOS
     internal static class AdVolumeControllerBridge
     {
         [DllImport("__Internal")]
+        [return: MarshalAs(UnmanagedType.I1)]
+        internal static extern bool YMAUnityGetAdIsMuted();
+
+        [DllImport("__Internal")]
+        internal static extern float YMAUnityGetAdVolume();
+
+        [DllImport("__Internal")]
         internal static extern void YMAUnitySetAdMuted([MarshalAs(UnmanagedType.I1)] bool muted);
 
         [DllImport("__Internal")]

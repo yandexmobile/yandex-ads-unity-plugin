@@ -1,5 +1,12 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android InMobi adapter version 11.4.1.3
+* Supported iOS InMobi adapter version 11.5.0.2
+
 ## Version 8.7.0
 
 #### Updated

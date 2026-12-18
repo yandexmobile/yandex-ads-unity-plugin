@@ -29,6 +29,23 @@ namespace YandexMobileAds
         }
 
         /// <summary>
+        /// Reads the current global mute setting from the SDK. The default is false.
+        /// </summary>
+        public Task<bool> GetIsMutedAsync()
+        {
+            return _client.GetIsMutedAsync();
+        }
+
+        /// <summary>
+        /// Reads the current global volume setting from the SDK, even while muted.
+        /// The default is 1.
+        /// </summary>
+        public Task<float> GetVolumeAsync()
+        {
+            return _client.GetVolumeAsync();
+        }
+
+        /// <summary>
         /// Mutes or unmutes ads without changing the saved volume or the device's audio session.
         /// Explicitly unmuting selects the publisher volume, or 1 if no volume was set.
         /// Completes after the SDK applies the setting.

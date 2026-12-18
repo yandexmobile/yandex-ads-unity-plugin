@@ -1,5 +1,12 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android IronSource adapter version 9.7.0.1
+* Supported iOS IronSource adapter version 9.7.0.2
+
 ## Version 8.7.0
 
 #### Updated

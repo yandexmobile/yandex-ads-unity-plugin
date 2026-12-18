@@ -1,5 +1,12 @@
 # Change Log
 
+## Version 8.8.0
+
+#### Updated
+
+* Supported Android BigoAds adapter version 6.2.0.1
+* Supported iOS BigoADSYandexMobileAdsAdapters version 6.1.0.2
+
 ## Version 8.7.0
 
 #### Updated

@@ -13,6 +13,8 @@ namespace YandexMobileAds.Common
 {
     internal interface IAdVolumeControllerClient
     {
+        Task<bool> GetIsMutedAsync();
+        Task<float> GetVolumeAsync();
         Task SetMutedAsync(bool muted);
         Task SetVolumeAsync(float volume);
     }
