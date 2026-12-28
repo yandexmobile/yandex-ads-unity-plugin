@@ -1,0 +1,19 @@
+<dependencies>
+   <iosPods>
+      <iosPod name="YandexMobileAdsAdQuality" version="1.13.1">
+         <sources>
+            <source>https://github.com/CocoaPods/Specs</source>
+         </sources>
+      </iosPod>
+   </iosPods>
+   <androidPackages>
+      <androidPackage spec="com.yandex.ads.quality:mobileads-adquality:1.0.5">
+         <repositories>
+            <repository>https://ads.maven.yandex.net/</repository>
+            <repository>https://maven.google.com/</repository>
+            <repository>https://repo1.maven.org/maven2/</repository>
+            <repository>https://jitpack.io</repository>
+         </repositories>
+      </androidPackage>
+   </androidPackages>
+</dependencies>
