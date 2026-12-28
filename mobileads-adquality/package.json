@@ -1,0 +1,16 @@
+{
+    "name": "com.yandex.mobileads-adquality",
+    "version": "8.6.0",
+    "displayName": "Yandex Mobile Ads Ad Quality plugin for Unity",
+    "description": "This package adds ad quality verification to Yandex Mobile Ads in Android and iOS apps",
+    "dependencies": {
+        "com.yandex.mobileads": "8.6.0"
+    },
+    "unity": "2019.4",
+    "unityRelease": "40f1",
+    "author": {
+        "name": "Yandex Mobile Ads",
+        "url": "https://ads.yandex.com/monetization"
+    },
+    "licensesUrl": "https://legal.yandex.com/partner_ch"
+}
